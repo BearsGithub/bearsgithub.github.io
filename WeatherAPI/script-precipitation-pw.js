@@ -18,7 +18,19 @@ async function fetchTempAndPrecip() {
         if (precipitation > 0 || precipitationChance > 0) {
             document.getElementById('precipitation').textContent = precipitation;
             document.getElementById('precipitation-chance').textContent = precipitationChance;
-            document.getElementById('weather-icon').src = `https://widget.perryweather.com/icons/weather/dark/${conditionCode}.svg`;
+            const icon = document.getElementById('weather-icon');
+            let fallbackAttempted = false;
+            icon.onerror = () => {
+                console.error('Error loading precipitation icon:', icon.src);
+                if (conditionCode === '2017' && !fallbackAttempted) {
+                    fallbackAttempted = true;
+                    icon.src = 'https://widget.perryweather.com/icons/weather/dark/0017.svg';
+                } else {
+                    icon.style.display = 'none';
+                }
+            };
+            icon.style.display = '';
+            icon.src = `https://widget.perryweather.com/icons/weather/dark/${conditionCode}.svg`;
         } else {
             document.getElementById('weather-precipitation').style.display = 'none';
         }
